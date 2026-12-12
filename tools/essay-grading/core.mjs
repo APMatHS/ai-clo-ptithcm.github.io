@@ -1,7 +1,7 @@
 export function validateRubric(items){
  if(!Array.isArray(items)||items.length<1||items.length>60)throw Error("Cần 1–60 tiêu chí.");
  const seen=new Set();
- for(const x of items){if(!/^[A-Za-z0-9_.-]{1,30}$/.test(x.id)||seen.has(x.id)||!x.question?.trim()||!x.clo?.trim()||!x.rule?.trim()||!Number.isFinite(x.max)||x.max<=0||x.max>100||Math.abs(x.max*100-Math.round(x.max*100))>1e-7)throw Error("Tiêu chí không hợp lệ hoặc mã trùng: "+x.id);seen.add(x.id);}
+ for(const x of items){if(!/^[A-Za-z0-9_.-]{1,30}$/.test(x.id)||seen.has(x.id)||["__proto__","constructor","prototype"].includes(x.id)||!x.question?.trim()||!x.clo?.trim()||/CHUA_XAC_DINH|CHƯA XÁC ĐỊNH/i.test(x.clo)||!x.rule?.trim()||!Number.isFinite(x.max)||x.max<=0||x.max>100||Math.abs(x.max*100-Math.round(x.max*100))>1e-7)throw Error("Tiêu chí không hợp lệ hoặc mã trùng: "+x.id);seen.add(x.id);}
  const total=items.reduce((s,x)=>s+Math.round(x.max*100),0);if(total>10000)throw Error("Tổng thang điểm vượt 100.");return items;
 }
 export function parseRubric(s){return validateRubric(s.trim().split(/\r?\n/).filter(x=>x.trim()).map((line,i)=>{const a=line.split("\t");if(a.length!==5)throw Error("Dòng "+(i+1)+" cần 5 cột cách nhau bằng Tab: mã, câu, CLO, điểm, tiêu chí.");return {id:a[0].trim(),question:a[1].trim(),clo:a[2].trim(),max:a[3].trim()?Number(a[3].replace(",",".")):NaN,rule:a[4].trim()};}));}
